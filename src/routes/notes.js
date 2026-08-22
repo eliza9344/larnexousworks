@@ -1,0 +1,4 @@
+const express=require('express');const db=require('../db');const {requireAuth,requireManager}=require('../middleware/auth');const router=express.Router();router.use(requireAuth,requireManager);
+router.get('/',(req,res)=>{const cid=req.user.company_id;const rows=db.prepare(`SELECT n.*,u.full_name FROM notes n LEFT JOIN users u ON u.id=n.created_by WHERE n.company_id=? AND (n.private=0 OR n.created_by=? OR ? IN ('super_admin','admin')) ORDER BY n.id DESC`).all(cid,req.user.id,req.user.role);res.render('notes',{title:'Notes',notes:rows});});
+router.post('/',(req,res)=>{const b=req.body;db.prepare(`INSERT INTO notes(company_id,entity_type,entity_id,note_type,title,body,private,created_by) VALUES (?,?,?,?,?,?,?,?)`).run(req.user.company_id,b.entity_type||'company',b.entity_id||null,b.note_type||'general',b.title||null,b.body,b.private?1:0,req.user.id);res.redirect('/notes');});
+module.exports=router;

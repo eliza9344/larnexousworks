@@ -1,0 +1,2 @@
+const express=require('express');const db=require('../db');const {requireAuth,requireManager}=require('../middleware/auth');const router=express.Router();router.use(requireAuth,requireManager);
+router.get('/',(req,res)=>{const rows=db.prepare(`SELECT f.*,u.full_name FROM files f LEFT JOIN users u ON u.id=f.uploaded_by WHERE f.company_id=? ORDER BY f.id DESC LIMIT 300`).all(req.user.company_id);res.render('documents',{title:'Documents',files:rows});});module.exports=router;
